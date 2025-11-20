@@ -1,0 +1,65 @@
+const canvasContainer = document.getElementById("canvas-container");
+let renderer;
+
+const INITIAL_W = 800;
+const INITIAL_H = 600;
+const INITIAL_RATIO = INITIAL_W / INITIAL_H;
+
+const cellsNum = 5;
+const cells = [];
+const cellSize = 100;
+
+let hoveredCell = null;
+
+function setup() {
+  renderer = createCanvas(INITIAL_W, INITIAL_H);
+  renderer.parent(canvasContainer);
+  renderer.elt.style.aspectRatio = "${INITIAL_W} / ${INITIAL_H}";
+
+  new ResizeObserver(() => {
+    const { width: containerWidth, height: containerHeight } =
+      canvasContainer.getBoundingClientRect();
+    //` 따옴표 아니고 esc 바로 밑에 있는 키임!!
+    renderer.elt.style.width = `${containerWidth}px`;
+    renderer.elt.style.height = `${containerWidth / INITIAL_RATIO}px`;
+  }).observe(canvasContainer);
+
+  //0부터 시작해서 cellsNum의 개수만큼 반복하겠다 (; n++)
+  for (let n = 0; n < cellsNum; n++) {
+    const x = width * 0.5 - 0.5 * cellSize * cellsNum + n * cellSize;
+    const y = width * 0.5 - 0.5 * cellSize;
+    const w = cellSize;
+    const h = cellSize;
+    //Math.floor은 반내림
+    const cell = new Cell(x, y, w, h, Math.floor(cellsNum / 2) === n);
+    cells.push(cell);
+  }
+
+  cells.forEach((cell, idx) => {
+    const left = cells[idx - 1];
+    const right = cells[idx + 1];
+    cell.setNeighbors(left, right);
+  });
+}
+
+function draw() {
+  background(250);
+  cells.forEach((cell) => cell.render());
+}
+
+function mouseMoved() {
+  hoveredCell = null;
+  for (const cell of cells) {
+    if (cell.isHovered(mouseX, mouseY)) {
+      hoveredCell = cell;
+      break;
+    }
+  }
+  // console.log(hoveredCell);
+}
+
+function mousePressed() {
+  hoveredCell?.toggleState();
+  console.log(hoveredCell?.getCombinedState());
+  console.log(hoveredCell?.calculateNextState());
+}
