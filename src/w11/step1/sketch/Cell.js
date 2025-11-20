@@ -2,6 +2,7 @@ class Cell {
   pos = [0, 0];
   size = [0, 0];
   state = false;
+  nextState = false;
   neighbors = [null, null];
   rule = "00010011";
 
@@ -18,21 +19,31 @@ class Cell {
 
   getCombinedState() {
     //binaryString = 이진법 글자 형태
-    //this.neighbors[0]?.sate ? 1 : 0 = 내 왼쪽 셀의 state 값이 있을 거야. 있으면 1, 없으면 0으로 반환해줘.
+    //this.neighbors[0]?.state ? 1 : 0 = 내 왼쪽 셀의 state 값이 있을 거야. 있으면 1, 없으면 0으로 반환해줘.
     const binaryString = `${this.state ? 1 : 0}${
-      this.neighbors[0]?.sate ? 1 : 0
-    }${this.neighbors[1]?.sate ? 1 : 0}`;
+      this.neighbors[0]?.state ? 1 : 0
+    }${this.neighbors[1]?.state ? 1 : 0}`;
     //parseInt = 내장함수, 문자열->정수로 바꿀 때 사용.
     //parseInt(binaryString, 이 문자는 n진법이야.); -> 이 n진법 문자를 십진수로 바꿔줘!
     const decimalNum = parseInt(binaryString, 2);
     return decimalNum;
   }
 
-  calculateNextState() {
+  getNextState() {
     const combinedState = this.getCombinedState();
     //char = character 문자열을 구성하는 낱개 글자 하나하나, charAt(어디에 있는 걸 가져와라)
-    const nextStateString = this.rule.charAt(combinedState);
-    return nextStateString;
+    //0일 때 7에서 가져오고, 7일 때 0에서 가져와야 함.
+    const nextStateString = this.rule.charAt(7 - combinedState);
+    return nextStateString === "1";
+  }
+
+  //compute = 계산하다
+  computeNextState() {
+    this.nextState = this.getNextState();
+  }
+
+  updateState() {
+    this.state = this.nextState;
   }
 
   isHovered(mX, mY) {

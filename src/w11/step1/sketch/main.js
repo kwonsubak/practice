@@ -5,7 +5,7 @@ const INITIAL_W = 800;
 const INITIAL_H = 600;
 const INITIAL_RATIO = INITIAL_W / INITIAL_H;
 
-const cellsNum = 5;
+const cellsNum = 3;
 const cells = [];
 const cellSize = 100;
 
@@ -27,7 +27,7 @@ function setup() {
   //0부터 시작해서 cellsNum의 개수만큼 반복하겠다 (; n++)
   for (let n = 0; n < cellsNum; n++) {
     const x = width * 0.5 - 0.5 * cellSize * cellsNum + n * cellSize;
-    const y = width * 0.5 - 0.5 * cellSize;
+    const y = height * 0.5 - 0.5 * cellSize;
     const w = cellSize;
     const h = cellSize;
     //Math.floor은 반내림
@@ -61,5 +61,12 @@ function mouseMoved() {
 function mousePressed() {
   hoveredCell?.toggleState();
   console.log(hoveredCell?.getCombinedState());
-  console.log(hoveredCell?.calculateNextState());
+  console.log(hoveredCell?.getNextState());
+}
+
+function keyPressed() {
+  if (key === "ArrowDown") {
+  } else if (key === "ArrowUp") {
+    cells.forEach((cell) => (cell.state = Math.floor(cellsNum / 2) === idx));
+  }
 }
